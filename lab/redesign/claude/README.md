@@ -33,7 +33,8 @@ Placeholders visible on the pages:
 Facts to check:
 
 - LinkedIn could not be read (it returned HTTP 999), so everything comes from this repository.
-- The SciVal work is filed under frontend in C, and all three pages describe him as a frontend engineer. The repository gives the title and "SciVal, AI", not the split of work.
+- The repository gives the title and "SciVal, AI", not the split of work, so no page says the SciVal work is frontend. C files it under "AI features". If it includes frontend work, add a pin in the Frontend row and a matching entry under SciVal.
+- A and B list frontend as a general skill, not as the SciVal role. It rests on Brandwatch, Ex Machina and Playtech.
 - "I design" interfaces rests on the Brandwatch dashboard update and pattern library, and on Modwerk.
 - Dates are those on the current homepage: Playtech 2010 to 2013, Brandwatch 2014 to 2018, Ex Machina 2018 to 2020, Elsevier from 2020, Senior from 2022.
 - Degree years (2012 and 2014) are from the CV page; the First is from the homepage.
