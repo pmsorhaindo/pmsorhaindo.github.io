@@ -1,0 +1,25 @@
+:root { --accent:#d33812 }
+body { background:#f7f6f0 }
+header, section, footer { border-color:var(--ink) }
+header { border-bottom:1px solid }
+.hero { display:grid; grid-template-columns:52% 48%; align-items:center; padding:clamp(68px,7vw,116px) 0 }
+strong::before { content:""; display:inline-block; background:var(--accent); width:9px; height:9px; margin-right:12px }
+h1 { font-size:min(10vw,145px); letter-spacing:-.085em; margin:28px 0 34px -.055em; line-height:.87 }
+.hero p { font-size:clamp(19px,1.65vw,26px); max-width:35ch; line-height:1.36; letter-spacing:-.035em }
+.jump { display:inline-block; margin-top:32px; border-bottom:1px solid; font-size:15px }
+figure svg { display:block; width:100% }
+#coil { color:#ef4215 }
+figcaption, label:not([hidden]) { display:flex; justify-content:space-between; align-items:center; gap:8px }
+figcaption { margin:20px 1% 0; font-size:11px; flex-wrap:wrap; min-height:32px }
+input { accent-color:var(--accent); width:clamp(64px,8vw,116px); cursor:ew-resize; height:26px }
+output { width:4ch; text-align:right }
+small:first-child { color:#ab300e }
+@media(max-width:800px) {
+  header span { display:none }
+  .hero { display:block; padding:50px 0 32px }
+  h1 { font-size:19vw; margin:22px 0 }
+  figure { margin:38px auto 0; max-width:480px }
+  .jump { margin-top:18px }
+  figcaption { font-size:10px; letter-spacing:0 }
+}
+figure { min-width:0 }

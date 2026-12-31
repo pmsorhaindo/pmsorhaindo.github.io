@@ -1,0 +1,56 @@
+:root { --line:#c2c9da; --accent:#164bea; --ink:#101729; --muted:#515d73 }
+body {
+  display:grid;
+  grid-template-columns:37% 57%;
+  gap:0 6%;
+  padding:64px 0;
+  background:#f6f8fd;
+}
+header { display:block; height:auto; position:sticky; top:48px; align-self:start }
+.mark { width:64px }
+nav { margin:30px 0 70px; gap:24px }
+h1 { font-size:min(7vw,100px); font-weight:500; margin:0 0 22px -.05em; letter-spacing:-.08em }
+strong, .links, small:first-child { color:var(--accent) }
+header p { max-width:32ch; margin:24px 0 48px; font-size:clamp(18px,1.5vw,23px) }
+.links { gap:22px }
+section { border:none; padding:0 0 50px }
+h2 { font:13px monospace; letter-spacing:.08em; text-transform:uppercase }
+#work h2 { margin:0 0 24px }
+article {
+  grid-template-columns:40% 1fr;
+  gap:12px 6%;
+  align-items:center;
+  padding:36px 0;
+  position:relative;
+  border-color:var(--line);
+}
+article svg, canvas { width:100%; grid-area:1/1/5/2; color:var(--accent); aspect-ratio:3/2 }
+article small, article div, article p { grid-column:2 }
+article small:last-child { text-align:left }
+article small:first-child { position:absolute; right:0; top:32px }
+article span { color:var(--accent) }
+article p { font-size:16px }
+h3 { font-weight:600; padding-right:30px }
+#about, footer { display:block; border-top:1px solid var(--ink); padding-top:34px }
+#about p { margin-top:28px }
+footer { grid-column:2 }
+footer .links { margin:26px 0 }
+@media(max-width:980px) {
+  body { display:block; max-width:680px; padding:24px 0 }
+  header { position:static; margin-bottom:64px }
+  nav { float:right; margin:0 }
+  .mark { width:40px }
+  h1 { font-size:min(17vw,95px); margin-top:50px }
+  header p { margin:16px 0 }
+}
+@media(max-width:550px) {
+  article { display:block; padding:18px 0 30px }
+  article svg, canvas { display:block; width:80%; margin:auto }
+  article p { margin:12px 0 }
+  article small:first-child { top:18px }
+}
+.controls, label:not([hidden]) { display:flex; align-items:center; gap:8px }
+.controls { justify-content:space-between; margin-bottom:20px }
+#work .controls h2 { margin:0 }
+label { text-transform:uppercase; font:12px monospace }
+input { width:clamp(72px,10vw,128px); height:26px; accent-color:var(--accent) }
