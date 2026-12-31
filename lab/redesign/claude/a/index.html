@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Michael Sorhaindo, software engineer</title>
+<meta name="description" content="Michael Sorhaindo designs and builds interfaces for complicated software. Senior Software Engineer at Elsevier, Utrecht.">
+<meta name="theme-color" content="#b9cbc1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to selected work</a>
+
+<header class="top">
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#method">Method</a>
+    <a href="#record">Record</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="name">
+    <!-- The heading is the plant: script.js drives its font-width axis through --width. -->
+    <h1 id="name" class="plant"><span>Michael</span> <span>Sorhaindo</span></h1>
+
+    <div class="intro">
+      <p class="lead">I design and build interfaces for complicated software.</p>
+      <p>I’m a Senior Software Engineer at Elsevier in Utrecht, where I build SciVal and, lately, its AI features. Before that: audience analytics, mobile apps and browser games.</p>
+    </div>
+
+    <div class="loop" role="group" aria-labelledby="loop-title">
+      <h2 id="loop-title" class="vh">Control loop for the width of the name</h2>
+
+      <div class="block block-set">
+        <label for="set">Set point</label>
+        <input id="set" type="range" min="10" max="90" value="62">
+        <output for="set" id="set-out">101</output>
+      </div>
+
+      <div class="sum" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path d="M8 20h7M11.5 16.5v7M17 30h6"/></svg>
+      </div>
+
+      <div class="block block-ctl">
+        <label for="stiff">Stiffness</label>
+        <input id="stiff" type="range" min="30" max="400" value="140">
+        <output for="stiff" id="stiff-out">140</output>
+        <label for="damp">Damping</label>
+        <input id="damp" type="range" min="10" max="150" value="42">
+        <output for="damp" id="damp-out">0.42</output>
+      </div>
+
+      <div class="block block-out">
+        <canvas id="trace" aria-hidden="true"></canvas>
+        <p class="reading"><span>Width <b id="now">101</b></span> <span>Error <b id="err">0</b></span></p>
+      </div>
+
+      <div class="feedback" aria-hidden="true"></div>
+    </div>
+
+    <div class="caption">
+      <p>The loop above holds the width of my name. Disturb it and it recovers. The rest of the page moves with the same stiffness and damping.</p>
+      <button type="button" id="knock">Disturb it</button>
+    </div>
+  </section>
+
+  <section class="does" aria-labelledby="does-title">
+    <h2 id="does-title">What I do</h2>
+    <dl>
+      <div><dt>Frontend engineering</dt><dd>React and TypeScript, from analytics products to mobile apps.</dd></div>
+      <div><dt>UI design</dt><dd>Product screens, dashboards and admin tools that carry a lot of information.</dd></div>
+      <div><dt>Design systems</dt><dd>Reusable components, built inside a product and used across it.</dd></div>
+      <div><dt>Interaction</dt><dd>Touch, state and timing, including what happens when something goes wrong.</dd></div>
+      <div><dt>Audio and DSP</dt><dd>Valve models in C++, firmware research, and music as <a href="https://myyqii.com">MyyQii</a>.</dd></div>
+    </dl>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Selected work</h2>
+
+    <article>
+      <h3>SciVal</h3>
+      <p>I build SciVal at Elsevier, most recently its AI features. <span class="todo">[PROJECT OUTCOME]</span></p>
+      <p class="meta"><span>Elsevier</span> <span>2020 to now</span></p>
+    </article>
+    <article>
+      <h3>Audiences</h3>
+      <p>A React and Redux app that lets people define a group of Twitter users and see what that group posts and shares. I also contributed to the pattern library behind it.</p>
+      <p class="meta"><span>Brandwatch</span> <span>2014 to 2018</span></p>
+    </article>
+    <article>
+      <h3>EA and Twitch apps</h3>
+      <p>I built the frontend of these mobile apps in React. <span class="todo">[PROJECT OUTCOME]</span></p>
+      <p class="meta"><span>Ex Machina</span> <span>2018 to 2020</span></p>
+    </article>
+    <article>
+      <h3><a href="/projects/modwerk/">Modwerk</a></h3>
+      <p>A community workshop for modding music hardware. The browser builds the firmware from the owner’s own file, loads it over USB for a trial, and a power cycle undoes it.</p>
+      <p class="meta"><span>Own project</span> <span><a href="https://modwerk.app/">modwerk.app</a></span></p>
+    </article>
+    <article>
+      <h3><a href="/projects/modelling-audio-processors/">Gyre</a></h3>
+      <p>A valve saturator plugin with a real-time C++17 core. The first 12AX7 build loads as AU and VST3. Unreleased.</p>
+      <p class="meta"><span>Own project</span> <span>In progress</span></p>
+    </article>
+    <article>
+      <h3><a href="/projects/deianira/">Deianira</a></h3>
+      <p>Research into why a Hydrasynth goes silent when it changes patch. I traced the gap to an 80 ms debounce followed by a message that resets every voice.</p>
+      <p class="meta"><span>Own project</span> <span>In progress</span></p>
+    </article>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How I work</h2>
+    <div class="quad">
+      <div><h3>Make it reversible</h3><p>Modwerk runs a mod in memory before anyone keeps it. People try more when they can get back.</p></div>
+      <div><h3>Measure, then change</h3><p>I timed every stage of the Hydrasynth’s patch change before I tried to make it faster.</p></div>
+      <div><h3>Say what isn’t proven</h3><p>Gyre’s circuit values are labelled as examples, because nothing was measured from a commercial unit.</p></div>
+      <div><h3>Get a second reader</h3><p>I use coding agents on my own projects. One model writes, a different one reviews, and nothing merges without my approval.</p></div>
+    </div>
+  </section>
+
+  <section class="record" id="record" aria-labelledby="record-title">
+    <h2 id="record-title">Record</h2>
+    <!-- Columns are years: 2010 is line 1. -->
+    <ol class="scale">
+      <li style="--from:1;--to:4"><b>Playtech</b> <span>formerly Ash Gaming</span><span>Localisation, then mobile and HTML5 developer</span><time>2010 to 2013</time></li>
+      <li style="--from:5;--to:9"><b>Brandwatch</b><span>JavaScript Developer</span><time>2014 to 2018</time></li>
+      <li style="--from:9;--to:11"><b>Ex Machina</b><span>Frontend</span><time>2018 to 2020</time></li>
+      <li style="--from:11;--to:18" class="now"><b>Elsevier</b><span>Software Engineer, Senior since 2022</span><time>2020 to now</time></li>
+    </ol>
+    <p class="study">MSc, University of Sussex, 2014. BSc Computer Science (Games), University of Brighton, 2012, First.</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <h2>Contact</h2>
+  <ul>
+    <li><a href="mailto:pmsorhaindo@gmail.com">pmsorhaindo@gmail.com</a></li>
+    <li><a href="https://github.com/pmsorhaindo">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/pmsorhaindo/">LinkedIn</a></li>
+  </ul>
+</footer>
+</body>
+</html>

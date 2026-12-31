@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Michael Sorhaindo, software engineer</title>
+<meta name="description" content="Michael Sorhaindo designs and builds interfaces for complicated software. Senior Software Engineer at Elsevier, Utrecht.">
+<meta name="theme-color" content="#fbfcfe">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/roboto-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to selected work</a>
+
+<!-- The chart: printed grid in CSS, ink in script.js. Decorative, so hidden from assistive tech. -->
+<div class="chart" aria-hidden="true"><canvas id="ink"></canvas></div>
+
+<header>
+  <p class="name"><a href="#top">Michael Sorhaindo</a></p>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#method">Method</a>
+    <a href="#record">Record</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>I design and build interfaces for complicated software.</h1>
+    <p class="lead">I’m a Senior Software Engineer at Elsevier in Utrecht, where I build SciVal and, lately, its AI features.</p>
+    <p class="how" id="how">The pen on the chart is recording you. Scroll to feed the paper; your speed moves the pen.</p>
+  </section>
+
+  <section aria-labelledby="does-title">
+    <h2 id="does-title">What I do</h2>
+    <p class="prose">I work on the frontend: <strong>React and TypeScript</strong>, from analytics products to mobile apps. I design the <strong>screens</strong> as well as build them, mostly dashboards and tools that carry a lot of information. I have helped build a <strong>pattern library</strong> inside a product team. I care about <strong>interaction</strong>, which means touch, state, timing and what happens when something goes wrong.</p>
+    <p class="prose">Outside work I do <strong>audio and DSP</strong>: valve models in C++, firmware research, and electronic music as <a href="https://myyqii.com">MyyQii</a>.</p>
+  </section>
+
+  <section id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Selected work</h2>
+
+    <article>
+      <h3>SciVal</h3>
+      <p class="meta">Elsevier, 2020 to now</p>
+      <p>I build SciVal at Elsevier, most recently its AI features. <span class="todo">[PROJECT OUTCOME]</span></p>
+    </article>
+    <article>
+      <h3>Audiences</h3>
+      <p class="meta">Brandwatch, 2014 to 2018</p>
+      <p>A React and Redux app that lets people define a group of Twitter users and see what that group posts and shares. I also contributed to the pattern library behind it.</p>
+    </article>
+    <article>
+      <h3>Apps for EA and Twitch</h3>
+      <p class="meta">Ex Machina, 2018 to 2020</p>
+      <p>I built the frontend of these mobile apps in React. <span class="todo">[PROJECT OUTCOME]</span></p>
+    </article>
+    <article>
+      <h3><a href="/projects/modwerk/">Modwerk</a></h3>
+      <p class="meta">Own project, <a href="https://modwerk.app/">modwerk.app</a></p>
+      <p>A community workshop for modding music hardware. The browser builds the firmware from the owner’s own file, loads it over USB for a trial, and a power cycle undoes it.</p>
+    </article>
+    <article>
+      <h3><a href="/projects/modelling-audio-processors/">Gyre</a></h3>
+      <p class="meta">Own project, in progress</p>
+      <p>A valve saturator plugin with a real-time C++17 core. The first 12AX7 build loads as AU and VST3. Unreleased.</p>
+    </article>
+    <article>
+      <h3><a href="/projects/deianira/">Deianira</a></h3>
+      <p class="meta">Own project, in progress</p>
+      <p>Research into why a Hydrasynth goes silent when it changes patch. I traced the gap to an 80 ms debounce followed by a message that resets every voice.</p>
+    </article>
+  </section>
+
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How I work</h2>
+    <ul class="method">
+      <li><strong>Make it reversible.</strong> Modwerk runs a mod in memory before anyone keeps it. People try more when they can get back.</li>
+      <li><strong>Measure, then change.</strong> I timed every stage of the Hydrasynth’s patch change before I tried to make it faster.</li>
+      <li><strong>Say what isn’t proven.</strong> Gyre’s circuit values are labelled as examples, because nothing was measured from a commercial unit.</li>
+      <li><strong>Get a second reader.</strong> I use coding agents on my own projects. One model writes, a different one reviews, and nothing merges without my approval.</li>
+    </ul>
+  </section>
+
+  <section id="record" aria-labelledby="record-title">
+    <h2 id="record-title">Record</h2>
+    <!-- --years sets each entry's length of paper. -->
+    <ol class="years">
+      <li style="--years:6"><time>2020</time><div><h3>Elsevier</h3><p>Software Engineer. Senior Software Engineer since 2022.</p></div></li>
+      <li style="--years:2"><time>2018</time><div><h3>Ex Machina</h3><p>Frontend. React mobile apps for EA and Twitch.</p></div></li>
+      <li style="--years:4"><time>2014</time><div><h3>Brandwatch</h3><p>JavaScript Developer. Audiences, administration tools and an integration with Twitter’s Ads API while it was in beta.</p></div></li>
+      <li style="--years:2"><time>2012</time><div><h3>Brighton and Sussex</h3><p>BSc Computer Science (Games), University of Brighton, 2012, First. MSc, University of Sussex, 2014.</p></div></li>
+      <li style="--years:3"><time>2010</time><div><h3>Playtech, formerly Ash Gaming</h3><p>Localisation developer, then mobile developer until 2013. I rebuilt Flash games in JavaScript for iOS and Android.</p></div></li>
+    </ol>
+  </section>
+</main>
+
+<footer id="contact">
+  <h2>Contact</h2>
+  <ul class="links">
+    <li><a href="mailto:pmsorhaindo@gmail.com">pmsorhaindo@gmail.com</a></li>
+    <li><a href="https://github.com/pmsorhaindo">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/pmsorhaindo/">LinkedIn</a></li>
+  </ul>
+
+  <div class="visit" id="visit" hidden>
+    <h2>Your chart</h2>
+    <dl>
+      <div><dt>Time on the page</dt><dd id="v-time">0:00</dd></div>
+      <div><dt>Paper fed</dt><dd id="v-paper">0 screens</dd></div>
+      <div><dt>Turned back</dt><dd id="v-turns">0</dd></div>
+      <div><dt>Longest pause</dt><dd id="v-pause">0 s</dd></div>
+    </dl>
+    <p>Measured in this page. Nothing is sent or stored.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+/* Crosspoint. Dark only: a lit pin is the one bright thing on the board, and that needs a dark board. */
+
+@font-face {
+  font-family: Familjen;
+  src: url(../fonts/familjen.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Arial, resized to Familjen's metrics, so the swap does not move the page. */
+@font-face {
+  font-family: "Familjen fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 94.6%;
+  ascent-override: 108.4%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url(../fonts/martian-mono.woff2) format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --board: #26272b;
+  --hole: #0f1012;
+  --text: #f1f0ec;
+  --soft: #b4b4b3;
+  --line: #4a4c52;
+  --pin: #f5c400;
+  --pad: clamp(1rem, 4vw, 4rem);
+  --label: 10.5rem;          /* row label column */
+  --head: 7.5rem;            /* column label row */
+  --row: 4.25rem;
+  --slide: 260ms cubic-bezier(.3, 0, .1, 1);
+  --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--board); -webkit-text-size-adjust: 100%; scroll-padding-top: 2rem; }
+body {
+  margin: 0 auto; max-width: 100rem; padding-inline: var(--pad);
+  color: var(--text);
+  font: 400 1.125rem/1.5 Familjen, "Familjen fallback", sans-serif;
+}
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+p, dd { max-width: 60ch; text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--pin); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+a:hover { color: var(--pin); }
+:focus-visible { outline: 2px solid var(--pin); outline-offset: 5px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--pad); top: -4rem; padding: .5rem 1rem; background: var(--pin); color: var(--hole); z-index: 3; }
+.skip:focus { top: .5rem; color: var(--hole); }
+
+/* ---------- First screen ---------- */
+
+.hero {
+  min-height: min(100svh, 62rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(1.5rem, 6vh, 4rem);
+}
+.intro { grid-area: 1 / 1; }
+.board { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+.readout { grid-area: 2 / 1; align-self: end; }
+
+h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+.lead { font-size: clamp(2.125rem, 3.5vw, 3.75rem); line-height: 1.04; letter-spacing: -.028em; margin-block: 1.25rem 1.5rem; text-wrap: balance; }
+.intro p + p { color: var(--soft); max-width: 40ch; }
+nav { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+nav a { padding-block: .2rem; }
+
+/* ---------- The matrix ---------- */
+
+.board { position: relative; }
+.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.matrix tr > :first-child { width: var(--label); }
+.matrix th { font: 400 .8125rem/1.3 var(--mono); color: var(--soft); text-align: left; padding: 0; transition: color var(--slide); }
+.matrix thead th { height: var(--head); vertical-align: bottom; padding-bottom: 1rem; }
+.matrix thead span { display: block; width: fit-content; margin: 0 auto; writing-mode: vertical-rl; rotate: 180deg; }
+.matrix tbody > tr { height: var(--row); }
+.matrix td { padding: 0; text-align: center; }
+.matrix .lit { color: var(--text); }
+
+/* Every crossing is a hole; the ones with work behind them hold a pin. */
+.matrix tbody td { background: radial-gradient(circle, var(--hole) 0 .28rem, transparent .32rem) center no-repeat; }
+.pin { position: relative; display: grid; place-items: center; height: var(--row); outline-offset: -6px; }
+.pin::before {
+  content: ""; width: 1.125rem; height: 1.125rem; border-radius: 50%;
+  background: var(--text); border: .25rem solid var(--hole); box-sizing: content-box;
+  transition: background-color var(--slide), scale var(--slide);
+}
+.pin:hover::before { scale: 1.15; }
+.pin[aria-current]::before { background: var(--pin); scale: 1.3; }
+
+/* Two wires meet at the live pin. script.js sets the coordinates. */
+.wire { position: absolute; left: 0; top: 0; background: var(--pin); pointer-events: none; transform-origin: 0 0; transition: transform var(--slide); display: none; }
+.live .wire { display: block; }
+.wire-row { width: 1px; height: 2px; transform: translate(var(--x0), var(--y)) scaleX(var(--w)); }
+.wire-col { width: 2px; height: 1px; transform: translate(var(--x), var(--y0)) scaleY(var(--h)); }
+.matrix { position: relative; z-index: 1; }
+
+.readout { min-height: 13.5rem; border-top: 2px solid var(--pin); padding-top: 1rem; }
+.route { font: 400 .8125rem/1.5 var(--mono); color: var(--pin); }
+.route span + span::before { content: "\00d7"; margin-inline: 0 .6em; }
+.claim { font-size: 1.375rem; line-height: 1.35; margin-block: .6rem .75rem; max-width: 34ch; }
+.todo { font: 400 .8125rem/1.5 var(--mono); color: var(--pin); }
+
+/* ---------- Below ---------- */
+
+.work, .method, footer { margin-top: clamp(4.5rem, 12vh, 8rem); }
+h2 { font-size: clamp(2.125rem, 3.5vw, 3.75rem); font-weight: 400; line-height: 1.04; letter-spacing: -.028em; margin-bottom: 2.5rem; }
+h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+
+article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(2rem, 5vw, 6rem); border-top: 1px solid var(--line); padding-block: 1.5rem 2.25rem; }
+article header p { max-width: 34ch; }
+article .meta { color: var(--soft); margin-bottom: .6rem; }
+article dl { display: grid; gap: .9rem; align-content: start; padding-top: .2rem; }
+article dl > div { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); }
+article dt { font: 400 .8125rem/1.5 var(--mono); padding-top: .2rem; color: var(--soft); }
+dd { scroll-margin-top: 30vh; }
+dd:target { box-shadow: -1rem 0 0 var(--board), calc(-1rem - 3px) 0 0 var(--pin); }
+
+.method ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3rem); }
+.method h3 { margin-bottom: .4rem; }
+.method li p { color: var(--soft); }
+.study { margin-top: 3.5rem; }
+
+footer { border-top: 1px solid var(--line); padding-block: 2rem 5rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(2rem, 5vw, 6rem); }
+footer ul { font-size: clamp(1.25rem, 2vw, 1.875rem); line-height: 1.6; }
+
+/* ---------- Medium ---------- */
+
+@media (max-width: 75rem) { :root { --label: 8.5rem; } .method ol { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Narrow: board first, readout directly under the thumb ---------- */
+
+@media (max-width: 56rem) {
+  :root { --label: 5.75rem; --head: 6.25rem; --row: 2.75rem; }
+  .hero, article, footer { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; grid-template-rows: none; row-gap: 1rem; padding-top: 1.25rem; }
+  .lead { margin-block: .75rem 1rem; }
+  nav { margin-top: 1rem; }
+  .intro, .board, .readout { grid-area: auto; }
+  .matrix th { font-size: .6875rem; letter-spacing: -.02em; }
+  .pin::before { width: .8125rem; height: .8125rem; border-width: .2rem; }
+  .readout { min-height: 12.5rem; align-self: start; }
+  .claim { font-size: 1.25rem; }
+  article { row-gap: 1.25rem; }
+  h2 { margin-bottom: 1.5rem; }
+}
+@media (max-width: 40rem) {
+  article dl > div { grid-template-columns: 1fr; }
+  .method ol { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { :root { --slide: 0s; } }
+@media (forced-colors: active) {
+  .pin::before { background: LinkText; forced-color-adjust: none; }
+  .pin[aria-current]::before { background: Highlight; }
+}
