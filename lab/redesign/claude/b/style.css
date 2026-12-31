@@ -1,0 +1,140 @@
+/* Chart recorder. White paper, one blue. Light only: it is a print, and ink needs paper. */
+
+@font-face {
+  font-family: "Roboto Serif";
+  src: url(../fonts/roboto-serif.woff2) format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+/* Times, resized to Roboto Serif's metrics, so the swap does not move the page. */
+@font-face {
+  font-family: "Serif fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 116%;
+  ascent-override: 80%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url(../fonts/plex-mono.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #fbfcfe;
+  --ink: #1b2559;            /* printed text */
+  --pen: #1f35ff;            /* wet ink: the trace, links, focus */
+  --soft: #4d578a;
+  --rule: #c9d3ee;
+  --rule-fine: #e6ebf8;
+  --cell: 1.25rem;           /* one chart division; vertical rhythm follows it */
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --lane: clamp(20rem, 36vw, 36rem);
+  --mono: "Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 2.5rem; }
+body {
+  position: relative;
+  margin: 0;
+  padding: 0 calc(var(--lane) + var(--pad)) 0 var(--pad);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 "Roboto Serif", "Serif fallback", serif;
+  font-optical-sizing: auto;
+}
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+p { max-width: 62ch; text-wrap: pretty; }
+strong { font-weight: 600; }
+a { color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
+
+.skip { position: absolute; left: var(--pad); top: -4rem; padding: .5rem 1rem; background: var(--ink); color: var(--paper); z-index: 3; }
+.skip:focus { top: .5rem; }
+
+/* ---------- The chart ---------- */
+
+.chart {
+  position: absolute; inset: 0 0 0 auto; width: var(--lane);
+  border-left: 1px solid var(--rule);
+  background:
+    repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 25%),
+    repeating-linear-gradient(var(--rule) 0 1px, transparent 1px calc(var(--cell) * 5)),
+    repeating-linear-gradient(90deg, var(--rule-fine) 0 1px, transparent 1px 5%),
+    repeating-linear-gradient(var(--rule-fine) 0 1px, transparent 1px var(--cell));
+}
+#ink { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100dvh; }
+
+/* ---------- Page ---------- */
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.5rem; }
+header a { color: inherit; text-decoration: none; display: inline-block; padding-block: .2rem; }
+header a:hover { text-decoration: underline; }
+.name { font-weight: 600; }
+nav { display: flex; gap: 1.5rem; }
+
+.hero { padding-block: clamp(2.5rem, 11vh, 7.5rem) 0; }
+h1 { font-size: clamp(2.375rem, 4.6vw, 5rem); font-weight: 400; line-height: 1.06; letter-spacing: -.028em; max-width: 13em; text-wrap: balance; }
+.lead { font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.45; margin-top: 2rem; max-width: 32em; }
+.how { margin-top: 2.5rem; color: var(--soft); max-width: 44ch; }
+html:not(.js) .how { display: none; }
+
+section:not(.hero), footer { margin-top: clamp(5rem, 14vh, 9rem); }
+/* A section title is a printed mark that runs out onto the chart. */
+h2 {
+  position: relative; font-size: 1.0625rem; font-weight: 600; line-height: 1.65;
+  margin-bottom: 1.5rem; padding-top: .75rem; border-top: 1px solid var(--ink);
+  margin-right: calc(var(--pad) * -1 - var(--lane) * .05);
+}
+.prose { font-size: clamp(1.125rem, 1.45vw, 1.375rem); line-height: 1.55; max-width: 60ch; }
+.prose + .prose { margin-top: 1em; }
+
+article { padding-bottom: 2.75rem; }
+article h3 { font-size: clamp(1.625rem, 2.3vw, 2.25rem); font-weight: 400; line-height: 1.2; letter-spacing: -.018em; }
+.meta { color: var(--soft); margin-bottom: .6rem; }
+.todo { font: 500 .8125rem/1.5 var(--mono); }
+
+.method { display: grid; gap: 1.5rem; }
+.method li { max-width: 60ch; }
+
+.years li { display: grid; grid-template-columns: 5rem 1fr; min-height: calc(var(--years) * var(--cell) * 2); padding-bottom: 1.25rem; }
+.years time { font: 500 .9375rem/1.9 var(--mono); }
+.years h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.5; }
+.years p { max-width: 50ch; }
+
+footer { padding-bottom: 5rem; }
+.links { font-size: clamp(1.375rem, 2.3vw, 2.25rem); line-height: 1.45; letter-spacing: -.015em; }
+.visit { margin-top: 5rem; }
+.visit dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.25rem 1.5rem; align-items: end; max-width: 48rem; }
+.visit dt { color: var(--soft); }
+.visit dd { font: 500 1.5rem/1.4 var(--mono); }
+.visit > p { margin-top: 1.5rem; color: var(--soft); }
+
+/* ---------- Narrow: the chart becomes a margin strip ---------- */
+
+@media (max-width: 56rem) {
+  :root { --lane: clamp(3rem, 16vw, 7rem); --pad: 1.25rem; --cell: 1rem; }
+  .chart {
+    background:
+      repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 50%),
+      repeating-linear-gradient(var(--rule) 0 1px, transparent 1px calc(var(--cell) * 5)),
+      repeating-linear-gradient(var(--rule-fine) 0 1px, transparent 1px var(--cell));
+  }
+  header { flex-direction: column; }
+  nav { gap: 1.1rem; margin-left: 0; }
+  .hero { padding-top: 2.5rem; }
+  h2 { margin-right: calc(var(--pad) * -1 - var(--lane) * .5); }
+  .years li { grid-template-columns: 3.75rem 1fr; }
+}
+@media (max-width: 24rem) {
+  nav { gap: .7rem; font-size: .9375rem; }
+  h1 { font-size: 2.05rem; }
+  .links { font-size: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
