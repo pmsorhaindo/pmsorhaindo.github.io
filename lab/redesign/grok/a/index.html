@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Michael Sorhaindo · Schematic</title>
+<meta name="description" content="Michael Sorhaindo — senior software engineer. Frontend systems, UI craft, Utrecht." />
+<meta name="theme-color" content="#f2f1ec" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --paper: #f2f1ec;
+    --ink: #161816;
+    --mute: #5a615a;
+    --line: rgba(22, 24, 22, 0.16);
+    --line-strong: rgba(22, 24, 22, 0.4);
+    --accent: #0d5c63;
+    --accent-soft: rgba(13, 92, 99, 0.11);
+    --grid: rgba(22, 24, 22, 0.045);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; color-scheme: light; }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font: 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent); color: #fff; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .skip-link {
+    position: absolute; left: 1rem; top: -3rem;
+    background: var(--ink); color: var(--paper);
+    padding: 0.5rem 0.75rem; z-index: 100; font: 500 13px var(--mono);
+  }
+  .skip-link:focus { top: 1rem; }
+
+  .probe {
+    position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    opacity: 0; transition: opacity 0.2s ease;
+  }
+  .probe.on { opacity: 1; }
+  .probe .hx, .probe .hy {
+    position: absolute; background: rgba(13, 92, 99, 0.35);
+  }
+  .probe .hx { left: 0; right: 0; height: 1px; top: var(--py, 50%); }
+  .probe .hy { top: 0; bottom: 0; width: 1px; left: var(--px, 50%); }
+  .probe .readout {
+    position: absolute;
+    left: calc(var(--px, 50%) + 12px);
+    top: calc(var(--py, 50%) + 12px);
+    font: 500 11px/1.3 var(--mono);
+    color: var(--accent);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    padding: 0.35rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  .frame {
+    width: min(var(--max), calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 0 4rem;
+  }
+
+  .topbar {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line-strong);
+    font: 500 12px/1 var(--mono);
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .mark {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    color: var(--ink); text-decoration: none; font-weight: 600;
+  }
+  .mark .box {
+    width: 14px; height: 14px; border: 1.5px solid var(--ink);
+    position: relative;
+  }
+  .mark .box::before, .mark .box::after {
+    content: ""; position: absolute; background: var(--accent);
+  }
+  .mark .box::before { left: 50%; top: 2px; bottom: 2px; width: 1.5px; transform: translateX(-50%); }
+  .mark .box::after { top: 50%; left: 2px; right: 2px; height: 1.5px; transform: translateY(-50%); }
+  .coords { color: var(--mute); margin-left: auto; }
+  .topbar nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+  .topbar nav a {
+    color: var(--ink); text-decoration: none;
+    padding: 0.35rem 0.55rem; border: 1px solid transparent;
+  }
+  .topbar nav a:hover, .topbar nav a:focus-visible {
+    border-color: var(--line-strong); background: var(--accent-soft);
+  }
+  .topbar nav a span { color: var(--accent); margin-right: 0.25rem; }
+
+  .hero {
+    padding: 3.25rem 0 3rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .dwg {
+    position: absolute; right: 0; top: 2rem; width: min(280px, 38vw);
+    opacity: 0.55; pointer-events: none;
+  }
+  .dwg svg { width: 100%; height: auto; display: block; }
+  .ref {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin: 0 0 1.25rem;
+  }
+  .brand {
+    margin: 0;
+    font-size: clamp(2.6rem, 9vw, 5.4rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    max-width: 12ch;
+  }
+  .brand em { font-style: normal; color: var(--accent); }
+  .lede {
+    margin: 1.5rem 0 0;
+    max-width: 38ch;
+    font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+    line-height: 1.45;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem;
+    margin-top: 1.75rem;
+    font: 500 13px/1.3 var(--mono);
+    color: var(--mute);
+  }
+  .meta span::before {
+    content: "";
+    display: inline-block;
+    width: 8px; height: 8px;
+    border: 1px solid var(--accent);
+    margin-right: 0.45rem;
+    vertical-align: -1px;
+  }
+
+  section {
+    padding: 3.1rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 3.5rem;
+  }
+  .sec-label {
+    font: 500 12px/1 var(--mono);
+    color: var(--mute);
+    letter-spacing: 0.04em;
+    margin: 0 0 0.75rem;
+  }
+  .sec-label b { color: var(--accent); font-weight: 600; }
+  h2 {
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.55rem, 3.4vw, 2.05rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 2rem 2.5rem;
+  }
+  .about p { margin: 0 0 1rem; max-width: 62ch; }
+  .about p:last-child { margin-bottom: 0; }
+  .sheet {
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.45);
+    padding: 1rem 1.1rem;
+    align-self: start;
+  }
+  .sheet .title {
+    display: block;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+  }
+  .sheet dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1rem;
+    font-size: 13px;
+  }
+  .sheet dt { color: var(--mute); font-family: var(--mono); }
+  .sheet dd { margin: 0; }
+
+  .timeline {
+    list-style: none; margin: 2rem 0 0; padding: 0;
+    border-left: 1px solid var(--line-strong);
+  }
+  .timeline li {
+    position: relative;
+    padding: 0.45rem 0 0.45rem 1.15rem;
+    font-size: 0.95rem;
+  }
+  .timeline li::before {
+    content: "";
+    position: absolute; left: -4px; top: 0.85rem;
+    width: 7px; height: 7px;
+    background: var(--paper);
+    border: 1.5px solid var(--accent);
+  }
+  .timeline .y {
+    font: 500 12px var(--mono);
+    color: var(--accent);
+    margin-right: 0.65rem;
+  }
+
+  .principles {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 1rem;
+  }
+  .principles li {
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    max-width: 58ch;
+  }
+  .principles strong {
+    display: block;
+    font: 600 13px/1.3 var(--mono);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.25rem;
+  }
+  .principles p { margin: 0; color: var(--mute); font-size: 0.95rem; }
+
+  .projects { display: grid; gap: 0; }
+  .proj {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto;
+    gap: 0.75rem 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+    text-decoration: none;
+    color: inherit;
+  }
+  .proj:last-child { border-bottom: 0; }
+  .proj:hover, .proj:focus-visible { background: var(--accent-soft); }
+  .proj .name { font-weight: 600; letter-spacing: -0.02em; }
+  .proj .desc { color: var(--mute); font-size: 0.95rem; }
+  .proj .tag {
+    font: 500 11px/1 var(--mono);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .more {
+    margin: 1.25rem 0 0;
+    font: 500 13px/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  .signal {
+    border: 1px solid var(--line-strong);
+    padding: 1.5rem;
+    background:
+      linear-gradient(135deg, var(--accent-soft), transparent 55%),
+      rgba(255, 255, 255, 0.35);
+  }
+  .signal h3 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .signal p { margin: 0.85rem 0 0; max-width: 52ch; }
+  .rig {
+    margin-top: 1rem;
+    font: 500 12px/1.5 var(--mono);
+    color: var(--mute);
+  }
+  .rig b { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem; }
+  .btn {
+    display: inline-flex; align-items: center;
+    font: 600 13px/1 var(--sans);
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn:hover, .btn:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .links {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 0.55rem;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+  }
+  .links a {
+    font-weight: 500; text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .links a:hover { border-color: var(--accent); }
+
+  footer.site {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    margin-top: 2rem; padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font: 500 12px/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  @media (max-width: 800px) {
+    .dwg { display: none; }
+    .about { grid-template-columns: 1fr; }
+    .proj { grid-template-columns: 1fr; gap: 0.25rem; }
+    .coords { display: none; }
+    .topbar nav { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="probe" id="probe" aria-hidden="true">
+  <div class="hx"></div>
+  <div class="hy"></div>
+  <div class="readout" id="probe-out">x 000 · y 000 · node —</div>
+</div>
+
+<div class="frame">
+  <header class="topbar">
+    <a class="mark" href="#main"><span class="box" aria-hidden="true"></span>MS · SCHEMATIC</a>
+    <span class="coords" id="bar-coords" aria-hidden="true">REF 00 / 00</span>
+    <nav aria-label="Sections">
+      <a href="#work"><span>01</span>Work</a>
+      <a href="#method"><span>02</span>Method</a>
+      <a href="#projects"><span>03</span>Projects</a>
+      <a href="#contact"><span>04</span>Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-label="Introduction" data-node="origin">
+      <div class="dwg" aria-hidden="true">
+        <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="70" height="40" stroke="#161816" stroke-width="1.2"/>
+          <text x="28" y="54" fill="#0d5c63" font-family="ui-monospace, monospace" font-size="10">CTRL</text>
+          <path d="M90 50 H130" stroke="#161816" stroke-width="1.2"/>
+          <circle cx="145" cy="50" r="15" stroke="#161816" stroke-width="1.2"/>
+          <text x="136" y="54" fill="#0d5c63" font-family="ui-monospace, monospace" font-size="9">Σ</text>
+          <path d="M160 50 H200" stroke="#161816" stroke-width="1.2"/>
+          <rect x="200" y="30" width="60" height="40" stroke="#161816" stroke-width="1.2"/>
+          <text x="208" y="54" fill="#0d5c63" font-family="ui-monospace, monospace" font-size="10">UI</text>
+          <path d="M230 70 V120 H55 V70" stroke="#161816" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M55 70 V50" stroke="#0d5c63" stroke-width="1.4"/>
+          <text x="20" y="150" fill="#5a615a" font-family="ui-monospace, monospace" font-size="9">feedback · closed loop</text>
+          <line x1="20" y1="170" x2="260" y2="170" stroke="#161816" stroke-opacity="0.25"/>
+          <line x1="20" y1="190" x2="180" y2="190" stroke="#161816" stroke-opacity="0.25"/>
+          <circle cx="20" cy="170" r="2" fill="#0d5c63"/>
+          <circle cx="180" cy="190" r="2" fill="#0d5c63"/>
+        </svg>
+      </div>
+      <p class="ref">Drawing A · personal system · lab preview</p>
+      <h1 class="brand">Michael<br><em>Sorhaindo</em></h1>
+      <p class="lede">I design and build frontend systems — clear structure, measured interaction, and TypeScript that stays readable under change.</p>
+      <div class="meta">
+        <span>Utrecht, NL</span>
+        <span>Senior Software Engineer, Elsevier</span>
+        <span>TypeScript · UI</span>
+      </div>
+    </section>
+
+    <section id="work" aria-labelledby="h-work" data-node="work">
+      <p class="sec-label"><b>01</b> / whoami</p>
+      <h2 id="h-work">Work</h2>
+      <div class="about">
+        <div>
+          <p>I am a senior software engineer at Elsevier in Utrecht. I work on SciVal, including AI-facing product surfaces.</p>
+          <p>Earlier: React mobile apps for EA and Twitch at Ex Machina; four years of JavaScript product work at Brandwatch; Flash-to-HTML5 game ports at Ash Gaming.</p>
+          <p>Education: BSc Computer Science at Brighton (First); MSc at Sussex. Day stack: TypeScript, Python, Java. Off hours: electronic music as MyyQii, and church organ.</p>
+        </div>
+        <aside class="sheet" aria-label="Profile sheet">
+          <span class="title">Sheet · profile</span>
+          <dl>
+            <dt>location</dt><dd>Utrecht, NL</dd>
+            <dt>role</dt><dd>Senior SWE · Elsevier</dd>
+            <dt>focus</dt><dd>SciVal · AI surfaces</dd>
+            <dt>stack</dt><dd>TypeScript, Python, Java</dd>
+            <dt>education</dt><dd>BSc Brighton · MSc Sussex</dd>
+          </dl>
+        </aside>
+      </div>
+      <ol class="timeline" aria-label="Career timeline">
+        <li><span class="y">2022—</span>Senior Software Engineer · Elsevier · SciVal, AI</li>
+        <li><span class="y">2020</span>Software Engineer · Elsevier</li>
+        <li><span class="y">2018</span>Frontend · Ex Machina · React mobile for EA, Twitch</li>
+        <li><span class="y">2014</span>JavaScript · Brandwatch</li>
+        <li><span class="y">2010</span>Ash Gaming · localisation → mobile / HTML5</li>
+      </ol>
+    </section>
+
+    <section id="method" aria-labelledby="h-method" data-node="method">
+      <p class="sec-label"><b>02</b> / control laws</p>
+      <h2 id="h-method">How I work</h2>
+      <ul class="principles">
+        <li>
+          <strong>Structure first</strong>
+          <p>Layout, type, and state model before decoration. Hierarchy should read without colour.</p>
+        </li>
+        <li>
+          <strong>Motion as feedback</strong>
+          <p>Animation answers input. It clarifies change; it does not fill silence.</p>
+        </li>
+        <li>
+          <strong>Accessible by default</strong>
+          <p>Keyboard paths, contrast, and reduced-motion are part of the design, not a later pass.</p>
+        </li>
+        <li>
+          <strong>Light enough to keep</strong>
+          <p>Prefer plain HTML, CSS, and small scripts. Complexity needs a reason that survives review.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="projects" aria-labelledby="h-proj" data-node="projects">
+      <p class="sec-label"><b>03</b> / selected output</p>
+      <h2 id="h-proj">Projects</h2>
+      <div class="projects">
+        <a class="proj" href="https://github.com/pmsorhaindo/reddit-mcp" data-node="reddit-mcp">
+          <span class="name">reddit-mcp</span>
+          <span class="desc">Read-only Reddit MCP server on a Cloudflare Worker. Tokens stay with the client.</span>
+          <span class="tag">TypeScript</span>
+        </a>
+        <a class="proj" href="https://modwerk.app/" data-node="modwerk">
+          <span class="name">Modwerk</span>
+          <span class="desc">Independent community workshop for modding electronic-music hardware, starting with Elektron gear.</span>
+          <span class="tag">React · Worker</span>
+        </a>
+        <a class="proj" href="https://github.com/pmsorhaindo/codex-session-viewer" data-node="codex">
+          <span class="name">codex-session-viewer</span>
+          <span class="desc">Reads Codex session logs so you can inspect what the agent was doing.</span>
+          <span class="tag">TypeScript</span>
+        </a>
+        <a class="proj" href="https://github.com/pmsorhaindo/toisu" data-node="toisu">
+          <span class="name">toisu</span>
+          <span class="desc">Small Koa-like framework for promise middleware.</span>
+          <span class="tag">JavaScript</span>
+        </a>
+        <a class="proj" href="https://github.com/pmsorhaindo/functional-parser" data-node="parser">
+          <span class="name">functional-parser</span>
+          <span class="desc">One parser idea, two languages: JavaScript and Haskell.</span>
+          <span class="tag">JS · Haskell</span>
+        </a>
+      </div>
+      <p class="more">More on GitHub · deeper write-ups at <a href="/projects">/projects</a></p>
+    </section>
+
+    <section id="music" aria-labelledby="h-music" data-node="music">
+      <p class="sec-label"><b>side channel</b></p>
+      <h2 id="h-music">Music</h2>
+      <div class="signal">
+        <h3>MyyQii</h3>
+        <p>Electronic music — patched, sequenced, and finished when it holds together. Separate from the day job; same care for systems.</p>
+        <p class="rig">rig · <b>Ableton</b> · <b>Eurorack</b> · <b>Hydrasynth</b> · <b>Elektron Octatrack</b></p>
+        <div class="actions">
+          <a class="btn" href="https://soundcloud.com/myyqii" target="_blank" rel="noopener noreferrer">Listen on SoundCloud</a>
+          <a class="btn ghost" href="https://myyqii.com" target="_blank" rel="noopener noreferrer">myyqii.com</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="h-contact" data-node="contact" style="border-bottom:0">
+      <p class="sec-label"><b>04</b> / links</p>
+      <h2 id="h-contact">Contact</h2>
+      <ul class="links">
+        <li><a href="https://github.com/pmsorhaindo">github.com/pmsorhaindo</a></li>
+        <li><a href="https://www.linkedin.com/in/pmsorhaindo">linkedin.com/in/pmsorhaindo</a></li>
+        <li><a href="https://soundcloud.com/myyqii">soundcloud.com/myyqii</a></li>
+        <li><a href="https://myyqii.com">myyqii.com</a></li>
+      </ul>
+      <footer class="site">
+        <span>© <span id="yr"></span> Michael Sorhaindo</span>
+        <span>Variant A · Schematic · <a href="../">all Grok variants</a></span>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const probe = document.getElementById('probe');
+  const out = document.getElementById('probe-out');
+  const bar = document.getElementById('bar-coords');
+  let node = 'origin';
+
+  const setProbe = (x, y, label) => {
+    probe.style.setProperty('--px', x + 'px');
+    probe.style.setProperty('--py', y + 'px');
+    const nx = String(Math.round(x)).padStart(3, '0');
+    const ny = String(Math.round(y)).padStart(3, '0');
+    out.textContent = 'x ' + nx + ' · y ' + ny + ' · node ' + (label || node);
+    if (bar) bar.textContent = 'REF ' + nx + ' / ' + ny;
+  };
+
+  const activate = (el) => {
+    if (!el) return;
+    node = el.dataset.node || node;
+    const r = el.getBoundingClientRect();
+    setProbe(r.left + Math.min(48, r.width * 0.12), r.top + 24, node);
+    probe.classList.add('on');
+  };
+
+  if (fine && !reduce) {
+    probe.classList.add('on');
+    addEventListener('pointermove', (e) => {
+      const t = e.target.closest('[data-node]');
+      if (t) node = t.dataset.node;
+      setProbe(e.clientX, e.clientY, node);
+    });
+  }
+
+  document.querySelectorAll('[data-node], a, button').forEach((el) => {
+    el.addEventListener('focus', () => activate(el.closest('[data-node]') || el));
+  });
+
+  const map = { '1': 'work', '2': 'method', '3': 'projects', '4': 'contact' };
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+    const id = map[e.key];
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
