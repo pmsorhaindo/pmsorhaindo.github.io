@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Michael Sorhaindo · Closed Loop</title>
+<meta name="description" content="Michael Sorhaindo — senior software engineer. Frontend systems, UI craft, Utrecht." />
+<meta name="theme-color" content="#e9edf1" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --bg: #e9edf1;
+    --bg-deep: #dfe5eb;
+    --ink: #15202b;
+    --mute: #5a6a78;
+    --line: rgba(21, 32, 43, 0.14);
+    --line-strong: rgba(21, 32, 43, 0.28);
+    --accent: #0b6e7a;
+    --accent-soft: rgba(11, 110, 122, 0.12);
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --max: 1100px;
+    --loop-progress: 0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; color-scheme: light; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 70% 45% at 85% 0%, rgba(11, 110, 122, 0.08), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg-deep));
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent); color: #fff; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .skip-link {
+    position: absolute; left: 1rem; top: -3rem;
+    background: var(--ink); color: var(--bg);
+    padding: 0.5rem 0.75rem; z-index: 100; font: 500 13px var(--mono);
+  }
+  .skip-link:focus { top: 1rem; }
+
+  .layout {
+    width: min(var(--max), calc(100% - 2rem));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 2.5rem;
+    padding: 1.25rem 0 4rem;
+  }
+
+  .rail {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+    height: calc(100vh - 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .rail .cap {
+    font: 600 10px/1.3 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .loop {
+    flex: 1;
+    min-height: 280px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.45);
+    padding: 1rem 0.75rem;
+  }
+  .loop svg { width: 100%; height: 100%; display: block; }
+  .loop .node-label {
+    font: 500 9px var(--mono);
+    fill: var(--mute);
+  }
+  .loop .node-label.active { fill: var(--accent); font-weight: 600; }
+  .loop .ring { stroke: var(--line-strong); fill: none; stroke-width: 1.5; }
+  .loop .path {
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--loop-progress));
+  }
+  .loop .dot {
+    fill: var(--accent);
+  }
+  .stage-list {
+    list-style: none; margin: 0; padding: 0;
+    font: 500 11px/1.5 var(--mono);
+  }
+  .stage-list li {
+    display: flex; gap: 0.5rem; color: var(--mute);
+    padding: 0.2rem 0;
+  }
+  .stage-list li[aria-current="true"] { color: var(--accent); }
+  .stage-list .idx { opacity: 0.7; }
+
+  header.site {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2.5rem;
+  }
+  .brand-mark {
+    font: 600 13px/1 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-mark span { color: var(--accent); }
+  nav {
+    display: flex; flex-wrap: wrap; gap: 0.15rem 0.85rem;
+    font: 500 13px/1 var(--sans);
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  nav a:hover, nav a:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+  .hero {
+    padding: 1rem 0 3rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    margin: 0 0 1rem;
+    font: 500 12px/1.3 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(3rem, 10vw, 5.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    max-width: 10ch;
+  }
+  .lede {
+    margin: 1.5rem 0 0;
+    max-width: 34ch;
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem;
+    margin-top: 1.75rem;
+    font: 500 13px/1.3 var(--mono);
+    color: var(--mute);
+  }
+
+  section {
+    padding: 3rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 1.5rem;
+  }
+  .label {
+    margin: 0 0 0.5rem;
+    font: 500 12px/1 var(--mono);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  h2 {
+    margin: 0 0 1.35rem;
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 3.5vw, 2.35rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: 1.4fr 0.85fr;
+    gap: 2rem;
+  }
+  .about p { margin: 0 0 1rem; max-width: 58ch; }
+  .card {
+    border-top: 2px solid var(--accent);
+    background: rgba(255, 255, 255, 0.5);
+    padding: 1rem 1.1rem 1.15rem;
+    align-self: start;
+  }
+  .card h3 {
+    margin: 0 0 0.75rem;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .card dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 0.85rem;
+    font-size: 0.92rem;
+  }
+  .card dt { color: var(--mute); font-family: var(--mono); font-size: 0.75rem; }
+  .card dd { margin: 0; }
+
+  .years {
+    list-style: none; margin: 2rem 0 0; padding: 0;
+  }
+  .years li {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.98rem;
+  }
+  .years .y {
+    font: 500 13px var(--mono);
+    color: var(--accent);
+  }
+
+  .principles {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 1.15rem;
+  }
+  .principles li { max-width: 58ch; }
+  .principles strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .principles p { margin: 0; color: var(--mute); }
+
+  .proj-list { display: grid; gap: 0; }
+  .proj {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+    gap: 0.75rem 1.5rem;
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s ease, padding 0.2s ease;
+  }
+  .proj:last-of-type { border-bottom: 1px solid var(--line); }
+  .proj:hover, .proj:focus-visible {
+    background: var(--accent-soft);
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+  .proj .name {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .proj .lang {
+    display: block;
+    margin-top: 0.25rem;
+    font: 500 11px var(--mono);
+    color: var(--accent);
+  }
+  .proj .desc { color: var(--mute); margin: 0; }
+  .note {
+    margin: 1.25rem 0 0;
+    font: 500 13px/1.45 var(--mono);
+    color: var(--mute);
+  }
+
+  .music-block { max-width: 42rem; }
+  .music-block .big {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .music-block p { margin: 1rem 0 0; max-width: 48ch; }
+  .rig {
+    margin-top: 1rem;
+    font: 500 12px/1.55 var(--mono);
+    color: var(--mute);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.35rem; }
+  .btn {
+    display: inline-flex;
+    font: 600 14px/1 var(--sans);
+    padding: 0.75rem 1.1rem;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn:hover, .btn:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .links {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 0.35rem;
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  }
+  .links a {
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    padding: 0.35rem 0;
+  }
+  .links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  footer.site {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font: 500 12px/1.4 var(--mono);
+    color: var(--mute);
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .rail {
+      position: relative; top: 0; height: auto;
+      order: -1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 0.75rem 1rem;
+      align-items: start;
+    }
+    .rail .cap { grid-column: 1 / -1; }
+    .loop {
+      min-height: 160px;
+      max-height: 200px;
+      margin: 0;
+    }
+    .stage-list { padding-top: 0.25rem; }
+    .about, .proj { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .loop .path { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="layout">
+  <div>
+    <header class="site">
+      <a class="brand-mark" href="#main">Michael Sorhaindo <span>· closed loop</span></a>
+      <nav aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#method">Method</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <header class="hero" data-stage="0">
+        <p class="eyebrow">Control · sense · respond</p>
+        <h1>Michael Sorhaindo</h1>
+        <p class="lede">I build frontend systems where structure, motion, and accessibility stay in the same loop.</p>
+        <div class="meta">
+          <span>Utrecht, NL</span>
+          <span>Senior Software Engineer, Elsevier</span>
+          <span>SciVal · AI surfaces</span>
+        </div>
+      </header>
+
+      <section id="work" aria-labelledby="h-work" data-stage="1">
+        <p class="label">01 · Work</p>
+        <h2 id="h-work">Product engineering, with UI as the medium</h2>
+        <div class="about">
+          <div>
+            <p>I am a senior software engineer at Elsevier in Utrecht. My work sits on SciVal, including the AI-facing surfaces the product needs now.</p>
+            <p>Earlier chapters: React mobile for EA and Twitch at Ex Machina; four years of JavaScript at Brandwatch; Flash-to-HTML5 game ports at Ash Gaming. Education: BSc Computer Science at Brighton (First), MSc at Sussex.</p>
+            <p>Day stack: TypeScript, Python, Java. Off hours: electronic music as MyyQii, and church organ.</p>
+          </div>
+          <aside class="card" aria-label="Profile">
+            <h3>State</h3>
+            <dl>
+              <dt>role</dt><dd>Senior SWE · Elsevier</dd>
+              <dt>focus</dt><dd>SciVal · AI</dd>
+              <dt>where</dt><dd>Utrecht, NL</dd>
+              <dt>stack</dt><dd>TypeScript · Python · Java</dd>
+            </dl>
+          </aside>
+        </div>
+        <ol class="years" aria-label="Timeline">
+          <li><span class="y">2022—</span><span>Senior Software Engineer · Elsevier · SciVal, AI</span></li>
+          <li><span class="y">2020</span><span>Software Engineer · Elsevier</span></li>
+          <li><span class="y">2018</span><span>Frontend · Ex Machina · React mobile · EA, Twitch</span></li>
+          <li><span class="y">2014</span><span>JavaScript · Brandwatch</span></li>
+          <li><span class="y">2010</span><span>Ash Gaming · localisation → mobile / HTML5</span></li>
+        </ol>
+      </section>
+
+      <section id="method" aria-labelledby="h-method" data-stage="2">
+        <p class="label">02 · Method</p>
+        <h2 id="h-method">How I work</h2>
+        <ul class="principles">
+          <li>
+            <strong>Close the loop</strong>
+            <p>Every interface change should feed back into clearer state, not just a prettier frame.</p>
+          </li>
+          <li>
+            <strong>Type carries load</strong>
+            <p>Hierarchy does most of the teaching. Colour and motion support; they do not rescue weak structure.</p>
+          </li>
+          <li>
+            <strong>Access is a constraint</strong>
+            <p>Keyboard, contrast, and reduced motion shape the design early — same as performance.</p>
+          </li>
+          <li>
+            <strong>Ship the lightest system</strong>
+            <p>Prefer HTML, CSS, and small scripts. Add mass only when the problem demands it.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="projects" aria-labelledby="h-proj" data-stage="3">
+        <p class="label">03 · Projects</p>
+        <h2 id="h-proj">Selected systems</h2>
+        <div class="proj-list">
+          <a class="proj" href="https://github.com/pmsorhaindo/reddit-mcp">
+            <div>
+              <span class="name">reddit-mcp</span>
+              <span class="lang">TypeScript</span>
+            </div>
+            <p class="desc">Read-only Reddit MCP server on a Cloudflare Worker. The token never lands on the server.</p>
+          </a>
+          <a class="proj" href="https://modwerk.app/">
+            <div>
+              <span class="name">Modwerk</span>
+              <span class="lang">React · Worker</span>
+            </div>
+            <p class="desc">Independent community workshop for modding electronic-music hardware, starting with Elektron gear.</p>
+          </a>
+          <a class="proj" href="https://github.com/pmsorhaindo/codex-session-viewer">
+            <div>
+              <span class="name">codex-session-viewer</span>
+              <span class="lang">TypeScript</span>
+            </div>
+            <p class="desc">Session log viewer for Codex — inspect the agent’s trail without digging through files.</p>
+          </a>
+          <a class="proj" href="https://github.com/pmsorhaindo/functional-parser">
+            <div>
+              <span class="name">functional-parser</span>
+              <span class="lang">JS · Haskell</span>
+            </div>
+            <p class="desc">One parser model expressed in JavaScript and Haskell.</p>
+          </a>
+          <a class="proj" href="https://github.com/pmsorhaindo/toisu">
+            <div>
+              <span class="name">toisu</span>
+              <span class="lang">JavaScript</span>
+            </div>
+            <p class="desc">Small promise-middleware framework in the Koa shape.</p>
+          </a>
+        </div>
+        <p class="note">Longer write-ups, including private repos Michael has OK’d publishing: <a href="/projects">/projects</a></p>
+      </section>
+
+      <section id="music" aria-labelledby="h-music" data-stage="3">
+        <p class="label">Side channel</p>
+        <h2 id="h-music">Music</h2>
+        <div class="music-block">
+          <p class="big">MyyQii</p>
+          <p>Electronic music: patched, sequenced, released when it holds. Same appetite for systems as the day work — different instruments.</p>
+          <p class="rig">Ableton · Eurorack · Hydrasynth · Elektron Octatrack</p>
+          <div class="actions">
+            <a class="btn" href="https://soundcloud.com/myyqii" target="_blank" rel="noopener noreferrer">Listen</a>
+            <a class="btn ghost" href="https://myyqii.com" target="_blank" rel="noopener noreferrer">myyqii.com</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" aria-labelledby="h-contact" data-stage="4" style="border-bottom:0">
+        <p class="label">04 · Contact</p>
+        <h2 id="h-contact">Links</h2>
+        <ul class="links">
+          <li><a href="https://github.com/pmsorhaindo">github.com/pmsorhaindo</a></li>
+          <li><a href="https://www.linkedin.com/in/pmsorhaindo">linkedin.com/in/pmsorhaindo</a></li>
+          <li><a href="https://soundcloud.com/myyqii">soundcloud.com/myyqii</a></li>
+          <li><a href="https://myyqii.com">myyqii.com</a></li>
+        </ul>
+        <footer class="site">
+          <span>© <span id="yr"></span> Michael Sorhaindo</span>
+          <span>Variant C · Closed Loop · <a href="../">all Grok variants</a></span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <aside class="rail" aria-label="Feedback loop diagram">
+    <div class="cap">Loop · scroll coupled</div>
+    <div class="loop" id="loop">
+      <svg viewBox="0 0 180 220" role="img" aria-labelledby="loop-title loop-desc">
+        <title id="loop-title">Closed feedback loop</title>
+        <desc id="loop-desc">A control loop with stages that highlight as you scroll the page.</desc>
+        <circle class="ring" cx="90" cy="110" r="70"/>
+        <path class="path" id="loop-path" pathLength="1" d="M90,40 C140,40 150,90 150,120 C150,160 120,180 90,180 C50,180 30,150 30,120 C30,80 50,40 90,40"/>
+        <circle class="dot" id="loop-dot" r="4" cx="90" cy="40"/>
+        <text class="node-label" id="n0" x="90" y="28" text-anchor="middle">REF</text>
+        <text class="node-label" id="n1" x="162" y="118" text-anchor="start">CTRL</text>
+        <text class="node-label" id="n2" x="90" y="202" text-anchor="middle">PLANT</text>
+        <text class="node-label" id="n3" x="8" y="118" text-anchor="start">SENSE</text>
+        <text class="node-label" id="n4" x="90" y="118" text-anchor="middle" style="fill:#0b6e7a">UI</text>
+      </svg>
+    </div>
+    <ol class="stage-list" id="stages">
+      <li data-i="0" aria-current="true"><span class="idx">00</span> Reference</li>
+      <li data-i="1"><span class="idx">01</span> Controller</li>
+      <li data-i="2"><span class="idx">02</span> Plant</li>
+      <li data-i="3"><span class="idx">03</span> Sensor</li>
+      <li data-i="4"><span class="idx">04</span> Output</li>
+    </ol>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const root = document.documentElement;
+  const stages = [...document.querySelectorAll('#stages li')];
+  const labels = [0, 1, 2, 3, 4].map((i) => document.getElementById('n' + i));
+  const sections = [...document.querySelectorAll('[data-stage]')];
+  const path = document.getElementById('loop-path');
+  const dot = document.getElementById('loop-dot');
+
+  const pointOnLoop = (t) => {
+    // Approximate key points around the oval path for the moving dot
+    const pts = [
+      [90, 40], [140, 55], [150, 120], [120, 175], [90, 180],
+      [50, 170], [30, 120], [45, 60], [90, 40]
+    ];
+    const n = pts.length - 1;
+    const x = Math.min(0.999, Math.max(0, t)) * n;
+    const i = Math.floor(x);
+    const f = x - i;
+    const a = pts[i];
+    const b = pts[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  };
+
+  const setStage = (i) => {
+    const idx = Math.max(0, Math.min(4, i));
+    stages.forEach((li) => li.setAttribute('aria-current', String(Number(li.dataset.i) === idx)));
+    labels.forEach((el, j) => {
+      if (!el) return;
+      el.classList.toggle('active', j === idx);
+    });
+    const progress = idx / 4;
+    if (!reduce) {
+      root.style.setProperty('--loop-progress', progress.toFixed(3));
+      const [x, y] = pointOnLoop(progress);
+      if (dot) {
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', y.toFixed(1));
+      }
+    }
+  };
+
+  const updateFromScroll = () => {
+    const mid = innerHeight * 0.35;
+    let best = 0;
+    let bestDist = Infinity;
+    sections.forEach((sec) => {
+      const r = sec.getBoundingClientRect();
+      const dist = Math.abs(r.top - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = Number(sec.dataset.stage) || 0;
+      }
+    });
+    setStage(best);
+  };
+
+  if (reduce) {
+    root.style.setProperty('--loop-progress', '0.35');
+    if (path) path.style.strokeDashoffset = '0';
+    setStage(0);
+  } else {
+    updateFromScroll();
+    addEventListener('scroll', () => requestAnimationFrame(updateFromScroll), { passive: true });
+  }
+
+  stages.forEach((li) => {
+    li.style.cursor = 'pointer';
+    li.tabIndex = 0;
+    const go = () => {
+      const target = sections.find((s) => Number(s.dataset.stage) === Number(li.dataset.i));
+      if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
